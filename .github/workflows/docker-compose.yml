@@ -22,8 +22,19 @@ jobs:
       - name: Check running containers
         run: docker compose ps
 
-      - name: Test web application
-        run: curl http://localhost:5000
+      - name: Wait for web application
+        run: |
+          echo "Waiting for web application..."
+          for i in {1..10}; do
+            if curl -f http://localhost:5000; then
+              echo "Web application is ready!"
+              exit 0
+            fi
+            echo "Waiting..."
+            sleep 3
+          done
+          echo "Web application did not become ready"
+          exit 1
 
       - name: Stop Docker Compose services
         if: always()
